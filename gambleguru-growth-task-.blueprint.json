@@ -1,0 +1,936 @@
+{
+    "name": "Integration HTTP, CSV",
+    "flow": [
+        {
+            "id": 2,
+            "module": "http:DownloadFile",
+            "version": 4,
+            "parameters": {
+                "authenticationType": "noAuth"
+            },
+            "mapper": {
+                "url": "https://raw.githubusercontent.com/armandonino/gambleguru-growth-task/main/gambleguru-sample-bonuses.csv",
+                "stopOnHttpError": true,
+                "shareCookies": false
+            },
+            "metadata": {
+                "designer": {
+                    "x": 300,
+                    "y": 0
+                },
+                "setupValidation": {
+                    "version": 1,
+                    "configuration": "f711b56dccc6415f",
+                    "result": {
+                        "valid": true,
+                        "fields": []
+                    }
+                },
+                "restore": {
+                    "parameters": {
+                        "authenticationType": {
+                            "label": "No authenticationUse when no credentials are required for the request."
+                        }
+                    },
+                    "expect": {
+                        "stopOnHttpError": {
+                            "mode": "chose"
+                        },
+                        "shareCookies": {
+                            "mode": "chose"
+                        },
+                        "headers": {
+                            "mode": "chose"
+                        },
+                        "queryParameters": {
+                            "mode": "chose"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "authenticationType",
+                        "type": "select",
+                        "label": "Authentication type",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "noAuth",
+                                "apiKeyConnection",
+                                "basicAuthConnection",
+                                "oAuth",
+                                "apiKey",
+                                "basicAuth"
+                            ]
+                        }
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "url",
+                        "type": "url",
+                        "label": "URL",
+                        "required": true
+                    },
+                    {
+                        "name": "stopOnHttpError",
+                        "type": "boolean",
+                        "label": "Return error if HTTP request fails",
+                        "required": true
+                    },
+                    {
+                        "name": "shareCookies",
+                        "type": "boolean",
+                        "label": "Share cookies with other HTTP modules",
+                        "required": true
+                    },
+                    {
+                        "name": "headers",
+                        "type": "array",
+                        "label": "Headers",
+                        "spec": {
+                            "name": "value",
+                            "label": "Header",
+                            "type": "collection",
+                            "spec": [
+                                {
+                                    "name": "name",
+                                    "label": "Name",
+                                    "type": "text",
+                                    "required": true,
+                                    "validate": {
+                                        "pattern": "^[-!#$%&'*+.^_`|~0-9A-Za-z]+$"
+                                    }
+                                },
+                                {
+                                    "name": "value",
+                                    "label": "Value",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "queryParameters",
+                        "type": "array",
+                        "label": "Query parameters",
+                        "spec": {
+                            "name": "value",
+                            "label": "Parameter",
+                            "type": "collection",
+                            "spec": [
+                                {
+                                    "name": "name",
+                                    "label": "Name",
+                                    "type": "text",
+                                    "required": true
+                                },
+                                {
+                                    "name": "value",
+                                    "label": "Value",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": 3,
+            "module": "csv:ParseCSV",
+            "version": 1,
+            "parameters": {
+                "colCount": null,
+                "csvContainsHeaders": true,
+                "delimiterType": ",",
+                "relax": false,
+                "csvHeaders": "operator,market,licence,offer,bonus_amount,free_spins,wagering,min_deposit,expiry_days,rank_last_week,rank_this_week"
+            },
+            "mapper": {
+                "csv": "{{toString(2.data)}}"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 600,
+                    "y": 0
+                },
+                "setupValidation": {
+                    "version": 1,
+                    "configuration": "efc073d6898a935a",
+                    "result": {
+                        "valid": true,
+                        "fields": []
+                    }
+                },
+                "restore": {
+                    "parameters": {
+                        "delimiterType": {
+                            "label": "Comma"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "colCount",
+                        "type": "number",
+                        "label": "Number of columns"
+                    },
+                    {
+                        "name": "csvContainsHeaders",
+                        "type": "boolean",
+                        "label": "CSV contains headers",
+                        "required": true
+                    },
+                    {
+                        "name": "delimiterType",
+                        "type": "select",
+                        "label": "Delimiter",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                ",",
+                                "\t",
+                                "other"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "relax",
+                        "type": "boolean",
+                        "label": "Preserve quotes inside unquoted field",
+                        "required": true
+                    },
+                    {
+                        "name": "csvHeaders",
+                        "type": "text",
+                        "label": "CSV headers (recommended)"
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "csv",
+                        "type": "text",
+                        "label": "CSV",
+                        "required": true
+                    }
+                ],
+                "interface": [
+                    {
+                        "name": "col1",
+                        "label": "operator",
+                        "type": "text"
+                    },
+                    {
+                        "name": "col2",
+                        "label": "market",
+                        "type": "text"
+                    },
+                    {
+                        "name": "col3",
+                        "label": "licence",
+                        "type": "text"
+                    },
+                    {
+                        "name": "col4",
+                        "label": "offer",
+                        "type": "text"
+                    },
+                    {
+                        "name": "col5",
+                        "label": "bonus_amount",
+                        "type": "text"
+                    },
+                    {
+                        "name": "col6",
+                        "label": "free_spins",
+                        "type": "text"
+                    },
+                    {
+                        "name": "col7",
+                        "label": "wagering",
+                        "type": "text"
+                    },
+                    {
+                        "name": "col8",
+                        "label": "min_deposit",
+                        "type": "text"
+                    },
+                    {
+                        "name": "col9",
+                        "label": "expiry_days",
+                        "type": "text"
+                    },
+                    {
+                        "name": "col10",
+                        "label": "rank_last_week",
+                        "type": "text"
+                    },
+                    {
+                        "name": "col11",
+                        "label": "rank_this_week",
+                        "type": "text"
+                    }
+                ]
+            }
+        },
+        {
+            "id": 4,
+            "module": "builtin:BasicRouter",
+            "version": 1,
+            "parameters": {},
+            "filter": {
+                "name": "Market Filter",
+                "conditions": [
+                    [
+                        {
+                            "a": "{{3.col2}}",
+                            "o": "text:equal",
+                            "b": "UK"
+                        }
+                    ],
+                    [
+                        {
+                            "a": "{{3.col2}}",
+                            "o": "text:equal",
+                            "b": "Ireland"
+                        }
+                    ]
+                ]
+            },
+            "mapper": null,
+            "metadata": {
+                "designer": {
+                    "x": 900,
+                    "y": 0
+                }
+            },
+            "routes": [
+                {
+                    "flow": [
+                        {
+                            "id": 5,
+                            "module": "telegram:SendReplyMessage",
+                            "version": 1,
+                            "parameters": {
+                                "__IMTCONN__": 13613830
+                            },
+                            "filter": {
+                                "name": "Licensed Operators",
+                                "conditions": [
+                                    [
+                                        {
+                                            "a": "{{3.col3}}",
+                                            "o": "exist"
+                                        },
+                                        {
+                                            "a": "{{lower(3.col3)}}",
+                                            "o": "text:notequal",
+                                            "b": "none"
+                                        }
+                                    ]
+                                ]
+                            },
+                            "mapper": {
+                                "chatId": "-1005660550114",
+                                "text": "[DRAFT FOR APPROVAL — {{3.col2}}]\nOperator: {{3.col1}} | Licence: {{3.col3}}\n\nWelcome Offer: {{3.col4}}\n• Wagering: {{if(length(trim(3.col7)) > 0; trim(3.col7); \"Not listed\")}}\n• Min. Deposit: {{if(length(trim(3.col8)) > 0; trim(3.col8); \"Not listed\")}}\n• Expiry: {{if(length(trim(3.col9)) > 0; trim(3.col9) + \" days\"; \" Not listed\")}}\n\n18+ | Please gamble responsibly. Terms apply. Support: BeGambleAware.org / GambleAware.org.",
+                                "messageThreadId": "",
+                                "parseMode": "",
+                                "replyToMessageId": "",
+                                "replyMarkupAssembleType": "reply_markup_enter",
+                                "replyMarkup": ""
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 1200,
+                                    "y": -300
+                                },
+                                "setupValidation": {
+                                    "version": 1,
+                                    "configuration": "13ab502a5130b834",
+                                    "result": {
+                                        "valid": true,
+                                        "fields": []
+                                    }
+                                },
+                                "restore": {
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "label": "GG's Telegram Bot connection",
+                                            "data": {
+                                                "scoped": "true",
+                                                "connection": "telegram"
+                                            }
+                                        }
+                                    },
+                                    "expect": {
+                                        "parseMode": {
+                                            "label": "Empty"
+                                        },
+                                        "disableNotification": {
+                                            "mode": "chose"
+                                        },
+                                        "replyMarkupAssembleType": {
+                                            "label": "Enter the Reply Markup"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:telegram",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "chatId",
+                                        "type": "text",
+                                        "label": "Chat ID",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "text",
+                                        "type": "text",
+                                        "label": "Text",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "messageThreadId",
+                                        "type": "number",
+                                        "label": "Message Thread ID"
+                                    },
+                                    {
+                                        "name": "parseMode",
+                                        "type": "select",
+                                        "label": "Parse Mode",
+                                        "validate": {
+                                            "enum": [
+                                                "Markdown",
+                                                "HTML"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "disableNotification",
+                                        "type": "boolean",
+                                        "label": "Disable Notifications"
+                                    },
+                                    {
+                                        "name": "disableWebPagePreview",
+                                        "type": "boolean",
+                                        "label": "Disable Link Previews"
+                                    },
+                                    {
+                                        "name": "replyToMessageId",
+                                        "type": "number",
+                                        "label": "Original Message ID"
+                                    },
+                                    {
+                                        "name": "replyMarkupAssembleType",
+                                        "type": "select",
+                                        "label": "Enter/Assemble the Reply Markup Field",
+                                        "validate": {
+                                            "enum": [
+                                                "reply_markup_enter",
+                                                "reply_markup_assemble"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "replyMarkup",
+                                        "type": "text",
+                                        "label": "Reply Markup"
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "id": 12,
+                            "module": "util:TextAggregator",
+                            "version": 1,
+                            "parameters": {
+                                "rowSeparator": "\n",
+                                "feeder": 3
+                            },
+                            "mapper": {
+                                "value": "• {{3.col1}}: Last week {{if(length(trim(3.col10)) > 0; trim(3.col10); \"Not listed\")}} → This week {{if(length(trim(3.col11)) > 0; trim(3.col11); \"Not listed\")}}"
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 1500,
+                                    "y": -300
+                                },
+                                "setupValidation": {
+                                    "version": 1,
+                                    "configuration": "250c0b6acd032c78",
+                                    "result": {
+                                        "valid": true,
+                                        "fields": []
+                                    }
+                                },
+                                "restore": {
+                                    "parameters": {
+                                        "rowSeparator": {
+                                            "label": "New row"
+                                        }
+                                    },
+                                    "extra": {
+                                        "feeder": {
+                                            "label": "CSV - Parse CSV [3]"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "rowSeparator",
+                                        "type": "select",
+                                        "label": "Row separator",
+                                        "validate": {
+                                            "enum": [
+                                                "\n",
+                                                "\t",
+                                                "other"
+                                            ]
+                                        }
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "value",
+                                        "type": "text",
+                                        "label": "Text"
+                                    }
+                                ],
+                                "advanced": true
+                            },
+                            "flags": {
+                                "groupBy": "{{3.col2}}"
+                            }
+                        },
+                        {
+                            "id": 13,
+                            "module": "telegram:SendReplyMessage",
+                            "version": 1,
+                            "parameters": {
+                                "__IMTCONN__": 13613830
+                            },
+                            "mapper": {
+                                "chatId": "-1005660550114",
+                                "text": "Weekly Ranking Movers: {{12.`__IMTKEY__`}}\n\n{{12.text}}",
+                                "messageThreadId": "",
+                                "parseMode": "",
+                                "replyToMessageId": "",
+                                "replyMarkupAssembleType": "reply_markup_enter",
+                                "replyMarkup": ""
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 1800,
+                                    "y": -300
+                                },
+                                "setupValidation": {
+                                    "version": 1,
+                                    "configuration": "d52e16047cb02c9",
+                                    "result": {
+                                        "valid": true,
+                                        "fields": []
+                                    }
+                                },
+                                "restore": {
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "label": "GG's Telegram Bot connection",
+                                            "data": {
+                                                "scoped": "true",
+                                                "connection": "telegram"
+                                            }
+                                        }
+                                    },
+                                    "expect": {
+                                        "parseMode": {
+                                            "label": "Empty"
+                                        },
+                                        "disableNotification": {
+                                            "mode": "chose"
+                                        },
+                                        "replyMarkupAssembleType": {
+                                            "label": "Enter the Reply Markup"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:telegram",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "chatId",
+                                        "type": "text",
+                                        "label": "Chat ID",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "text",
+                                        "type": "text",
+                                        "label": "Text",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "messageThreadId",
+                                        "type": "number",
+                                        "label": "Message Thread ID"
+                                    },
+                                    {
+                                        "name": "parseMode",
+                                        "type": "select",
+                                        "label": "Parse Mode",
+                                        "validate": {
+                                            "enum": [
+                                                "Markdown",
+                                                "HTML"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "disableNotification",
+                                        "type": "boolean",
+                                        "label": "Disable Notifications"
+                                    },
+                                    {
+                                        "name": "disableWebPagePreview",
+                                        "type": "boolean",
+                                        "label": "Disable Link Previews"
+                                    },
+                                    {
+                                        "name": "replyToMessageId",
+                                        "type": "number",
+                                        "label": "Original Message ID"
+                                    },
+                                    {
+                                        "name": "replyMarkupAssembleType",
+                                        "type": "select",
+                                        "label": "Enter/Assemble the Reply Markup Field",
+                                        "validate": {
+                                            "enum": [
+                                                "reply_markup_enter",
+                                                "reply_markup_assemble"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "replyMarkup",
+                                        "type": "text",
+                                        "label": "Reply Markup"
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "flow": [
+                        {
+                            "id": 6,
+                            "module": "telegram:SendReplyMessage",
+                            "version": 1,
+                            "parameters": {
+                                "__IMTCONN__": 13613830
+                            },
+                            "filter": {
+                                "name": "Unlicensed Operators",
+                                "conditions": [
+                                    [
+                                        {
+                                            "a": "{{3.col3}}",
+                                            "o": "notexist"
+                                        }
+                                    ],
+                                    [
+                                        {
+                                            "a": "{{lower(3.col3)}}",
+                                            "o": "text:equal",
+                                            "b": "none"
+                                        }
+                                    ]
+                                ]
+                            },
+                            "mapper": {
+                                "chatId": "-1005660550114",
+                                "text": "[FLAGGED — UNLICENCED OPERATOR SKIPPED FROM PROMO DRAFTS]\nMarket: {{3.col2}} | Operator: {{3.col1}} | Licence: {{3.col3}}\nOffer in file: {{3.col4}}\nAction: Held from promotional draft queue, do not publish without licence verification.",
+                                "messageThreadId": "",
+                                "parseMode": "",
+                                "replyToMessageId": "",
+                                "replyMarkupAssembleType": "reply_markup_enter",
+                                "replyMarkup": ""
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 1228,
+                                    "y": 235
+                                },
+                                "setupValidation": {
+                                    "version": 1,
+                                    "configuration": "bdea73004cc840fd",
+                                    "result": {
+                                        "valid": true,
+                                        "fields": []
+                                    }
+                                },
+                                "restore": {
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "label": "GG's Telegram Bot connection",
+                                            "data": {
+                                                "scoped": "true",
+                                                "connection": "telegram"
+                                            }
+                                        }
+                                    },
+                                    "expect": {
+                                        "parseMode": {
+                                            "label": "Empty"
+                                        },
+                                        "disableNotification": {
+                                            "mode": "chose"
+                                        },
+                                        "replyMarkupAssembleType": {
+                                            "label": "Enter the Reply Markup"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:telegram",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "chatId",
+                                        "type": "text",
+                                        "label": "Chat ID",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "text",
+                                        "type": "text",
+                                        "label": "Text",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "messageThreadId",
+                                        "type": "number",
+                                        "label": "Message Thread ID"
+                                    },
+                                    {
+                                        "name": "parseMode",
+                                        "type": "select",
+                                        "label": "Parse Mode",
+                                        "validate": {
+                                            "enum": [
+                                                "Markdown",
+                                                "HTML"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "disableNotification",
+                                        "type": "boolean",
+                                        "label": "Disable Notifications"
+                                    },
+                                    {
+                                        "name": "disableWebPagePreview",
+                                        "type": "boolean",
+                                        "label": "Disable Link Previews"
+                                    },
+                                    {
+                                        "name": "replyToMessageId",
+                                        "type": "number",
+                                        "label": "Original Message ID"
+                                    },
+                                    {
+                                        "name": "replyMarkupAssembleType",
+                                        "type": "select",
+                                        "label": "Enter/Assemble the Reply Markup Field",
+                                        "validate": {
+                                            "enum": [
+                                                "reply_markup_enter",
+                                                "reply_markup_assemble"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "replyMarkup",
+                                        "type": "text",
+                                        "label": "Reply Markup"
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "metadata": {
+        "instant": false,
+        "version": 1,
+        "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "autoCommitTriggerLast": true,
+            "sequential": false,
+            "slots": null,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": false,
+            "freshVariables": false
+        },
+        "designer": {
+            "orphans": [
+                [
+                    {
+                        "id": 1,
+                        "module": "telegram:SendReplyMessage",
+                        "version": 1,
+                        "parameters": {
+                            "__IMTCONN__": 13613830
+                        },
+                        "mapper": {
+                            "chatId": "-1005660550114",
+                            "text": "Test draft connection from Make.com, GambleGuru Approval Queue ready.",
+                            "messageThreadId": "",
+                            "parseMode": "",
+                            "replyToMessageId": "",
+                            "replyMarkupAssembleType": "reply_markup_enter",
+                            "replyMarkup": ""
+                        },
+                        "metadata": {
+                            "designer": {
+                                "x": 333,
+                                "y": -1021,
+                                "messages": [
+                                    {
+                                        "category": "link",
+                                        "severity": "warning",
+                                        "message": "This module is not connected to the flow. This module and everything after it will be skipped during execution. <autoconnect>Link it to your scenario to include them.</autoconnect>"
+                                    }
+                                ]
+                            },
+                            "setupValidation": {
+                                "version": 1,
+                                "configuration": "e50708dc356f7514",
+                                "result": {
+                                    "valid": true,
+                                    "fields": []
+                                }
+                            },
+                            "restore": {
+                                "parameters": {
+                                    "__IMTCONN__": {
+                                        "label": "GG's Telegram Bot connection",
+                                        "data": {
+                                            "scoped": "true",
+                                            "connection": "telegram"
+                                        }
+                                    }
+                                },
+                                "expect": {
+                                    "parseMode": {
+                                        "label": "Empty"
+                                    },
+                                    "disableNotification": {
+                                        "mode": "chose"
+                                    },
+                                    "replyMarkupAssembleType": {
+                                        "label": "Enter the Reply Markup"
+                                    }
+                                }
+                            },
+                            "parameters": [
+                                {
+                                    "name": "__IMTCONN__",
+                                    "type": "account:telegram",
+                                    "label": "Connection",
+                                    "required": true
+                                }
+                            ],
+                            "expect": [
+                                {
+                                    "name": "chatId",
+                                    "type": "text",
+                                    "label": "Chat ID",
+                                    "required": true
+                                },
+                                {
+                                    "name": "text",
+                                    "type": "text",
+                                    "label": "Text",
+                                    "required": true
+                                },
+                                {
+                                    "name": "messageThreadId",
+                                    "type": "number",
+                                    "label": "Message Thread ID"
+                                },
+                                {
+                                    "name": "parseMode",
+                                    "type": "select",
+                                    "label": "Parse Mode",
+                                    "validate": {
+                                        "enum": [
+                                            "Markdown",
+                                            "HTML"
+                                        ]
+                                    }
+                                },
+                                {
+                                    "name": "disableNotification",
+                                    "type": "boolean",
+                                    "label": "Disable Notifications"
+                                },
+                                {
+                                    "name": "disableWebPagePreview",
+                                    "type": "boolean",
+                                    "label": "Disable Link Previews"
+                                },
+                                {
+                                    "name": "replyToMessageId",
+                                    "type": "number",
+                                    "label": "Original Message ID"
+                                },
+                                {
+                                    "name": "replyMarkupAssembleType",
+                                    "type": "select",
+                                    "label": "Enter/Assemble the Reply Markup Field",
+                                    "validate": {
+                                        "enum": [
+                                            "reply_markup_enter",
+                                            "reply_markup_assemble"
+                                        ]
+                                    }
+                                },
+                                {
+                                    "name": "replyMarkup",
+                                    "type": "text",
+                                    "label": "Reply Markup"
+                                }
+                            ]
+                        }
+                    }
+                ]
+            ]
+        },
+        "zone": "eu1.make.com",
+        "notes": []
+    }
+}
